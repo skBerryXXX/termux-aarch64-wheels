@@ -27,6 +27,7 @@ jobs:
             -v "$PWD/out:/out" \
             -e DEBIAN_FRONTEND=noninteractive \
             -e CARGO_BUILD_JOBS=4 \
+            -e ANDROID_API_LEVEL=24 \
             termux/termux-docker:aarch64 \
             bash -lc '
               set -euxo pipefail
