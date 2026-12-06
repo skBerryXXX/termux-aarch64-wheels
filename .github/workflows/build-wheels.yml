@@ -1,0 +1,49 @@
+name: Build Termux wheels
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pydantic-core:
+    name: pydantic-core (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Runner info
+        run: |
+          uname -m
+          df -h / | tail -1
+
+      - name: Build inside termux-docker
+        run: |
+          mkdir -p out
+          chmod 777 out
+          docker run --rm \
+            -v "$PWD/out:/out" \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -e CARGO_BUILD_JOBS=4 \
+            termux/termux-docker:aarch64 \
+            bash -lc '
+              set -euxo pipefail
+              pkg update -y || true
+              pkg install -y python rust maturin binutils libffi openssl curl tar
+              python -VV
+              python -c "import sysconfig; print(sysconfig.get_platform())"
+              cd "$TMPDIR"
+              curl -fsSLO https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz
+              tar xf pydantic_core-2.50.5.tar.gz
+              cd pydantic_core-2.50.5
+              maturin build --release -i "$(command -v python)" -o /out
+              ls -l /out
+            '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pydantic-core-aarch64
+          path: out/*.whl
+          if-no-files-found: error
