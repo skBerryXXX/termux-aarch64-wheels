@@ -31,6 +31,7 @@ jobs:
             termux/termux-docker:aarch64 \
             bash -lc '
               set -euxo pipefail
+              export ANDROID_API_LEVEL=24
               pkg update -y || true
               pkg install -y python rust maturin binutils libffi openssl curl tar
               python -VV
