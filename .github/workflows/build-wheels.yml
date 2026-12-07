@@ -74,7 +74,6 @@ jobs:
               export ANDROID_API_LEVEL=24
               pkg update -y || true
               pkg install -y python clang cmake ninja make libzmq curl tar
-              python -m pip install -q --upgrade pip
               python -m pip install -q scikit-build-core packaging cython
               cd "$TMPDIR"
               python -m pip wheel pyzmq==27.3.0 --no-build-isolation --no-deps -w /out
