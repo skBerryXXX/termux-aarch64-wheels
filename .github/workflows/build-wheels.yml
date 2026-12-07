@@ -49,3 +49,40 @@ jobs:
           name: pydantic-core-aarch64
           path: out/*.whl
           if-no-files-found: error
+
+  pyzmq:
+    name: pyzmq (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Runner info
+        run: |
+          uname -m
+          df -h / | tail -1
+
+      - name: Build inside termux-docker
+        run: |
+          mkdir -p out
+          chmod 777 out
+          docker run --rm \
+            -v "$PWD/out:/out" \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -e ANDROID_API_LEVEL=24 \
+            termux/termux-docker:aarch64 \
+            bash -lc '
+              set -euxo pipefail
+              export ANDROID_API_LEVEL=24
+              pkg update -y || true
+              pkg install -y python clang cmake ninja make libzmq curl tar
+              python -m pip install -q --upgrade pip
+              python -m pip install -q scikit-build-core packaging cython
+              cd "$TMPDIR"
+              python -m pip wheel pyzmq==27.3.0 --no-build-isolation --no-deps -w /out
+              ls -l /out
+            '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyzmq-aarch64
+          path: out/*.whl
+          if-no-files-found: error
